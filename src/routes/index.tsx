@@ -289,17 +289,39 @@ function Skills() {
 }
 
 function Contact() {
-  const [sent, setSent] = useState(false);
-  const onSubmit = (e: FormEvent<HTMLFormElement>) => {
+  const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
+  const [errorMsg, setErrorMsg] = useState("");
+  const onSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const data = new FormData(e.currentTarget);
+    if (status === "sending") return;
+    const form = e.currentTarget;
+    const data = new FormData(form);
     const name = String(data.get("name") || "");
     const email = String(data.get("email") || "");
     const message = String(data.get("message") || "");
-    const subject = encodeURIComponent(`Portfolio contact from ${name}`);
-    const body = encodeURIComponent(`${message}\n\n— ${name}\n${email}`);
-    window.location.href = `mailto:ahmedalisohu3@gmail.com?subject=${subject}&body=${body}`;
-    setSent(true);
+    setStatus("sending");
+    setErrorMsg("");
+    try {
+      const res = await fetch("https://formsubmit.co/ajax/ahmedalisohu3@gmail.com", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({
+          name,
+          email,
+          message,
+          _subject: `Portfolio contact from ${name}`,
+          _template: "table",
+          _captcha: "false",
+        }),
+      });
+      if (!res.ok) throw new Error(`Form service responded ${res.status}`);
+      setStatus("sent");
+      form.reset();
+      setTimeout(() => setStatus("idle"), 6000);
+    } catch {
+      setStatus("error");
+      setErrorMsg(`Couldn't send automatically. Email me directly at ahmedalisohu3@gmail.com — or click the address above.`);
+    }
   };
 const socials = [
     { name: "GitHub", handle: "@ahmedali786166", href: "https://github.com/ahmedali786166" },
@@ -325,8 +347,15 @@ const socials = [
                 <input required name="email" type="email" placeholder="Your email" className={input} />
               </div>
               <textarea required name="message" rows={4} placeholder="Tell me about your project" className={input} />
-              <button className="w-full rounded-full bg-primary py-3.5 font-medium text-primary-foreground shadow-glow transition-transform hover:scale-[1.02]">
-                {sent ? "Opening your email app ✓" : "Send message"}
+              {status === "sent" && (
+                <p className="text-sm text-accent">Message sent — I'll get back to you soon ✓</p>
+              )}
+              {status === "error" && <p className="text-sm text-destructive">{errorMsg}</p>}
+              <button
+                disabled={status === "sending"}
+                className="w-full rounded-full bg-primary py-3.5 font-medium text-primary-foreground shadow-glow transition-transform hover:scale-[1.02] disabled:cursor-wait disabled:opacity-70"
+              >
+                {status === "sending" ? "Sending..." : status === "sent" ? "Message sent ✓" : "Send message"}
               </button>
             </form>
           </Reveal>
