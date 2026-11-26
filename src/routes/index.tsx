@@ -803,8 +803,8 @@ const credentials: { icon: LucideIcon; title: string; meta: string; desc: string
   {
     icon: GraduationCap,
     title: "Saylani Mass IT Training",
-    meta: "Web & App Development · in progress",
-    desc: "Hands-on full-stack curriculum, from HTML/CSS fundamentals to React, Node.js and databases.",
+    meta: "Web & App Development · completed 2026",
+    desc: "Completed the hands-on full-stack curriculum, from HTML/CSS fundamentals to React, Node.js and databases.",
   },
   {
     icon: Rocket,

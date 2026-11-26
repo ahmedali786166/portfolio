@@ -290,10 +290,10 @@ export const defaultEducation: Education[] = [
     id: 1,
     title: "Web & App Development",
     institution: "Saylani Mass IT Training",
-    period: "In progress",
+    period: "Completed · 2026",
     description:
-      "Hands-on full-stack curriculum covering HTML/CSS, JavaScript, React, Node.js, Express and databases, with practical project work.",
-    status: "IN_PROGRESS",
+      "Hands-on full-stack curriculum covering HTML/CSS, JavaScript, React, Node.js, Express and databases, completed with practical project work.",
+    status: "COMPLETED",
     sortOrder: 1,
     published: true,
   },
