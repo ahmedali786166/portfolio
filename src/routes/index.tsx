@@ -19,6 +19,7 @@ import {
   Mail,
   MapPin,
   Menu,
+  MessageCircle,
   Rocket,
   Send,
   Server,
@@ -35,6 +36,8 @@ import p3 from "@/assets/p3.jpg";
 // Public by design — Web3Forms access keys are meant to be embedded in client code.
 const WEB3FORMS_KEY = "4618b00a-4440-4140-ba8b-49a5b839212b";
 const EMAIL = "ahmedalisohu3@gmail.com";
+const WHATSAPP = "923022915397";
+const WHATSAPP_DISPLAY = "+92 302 2915397";
 const RESUME_URL = "/ahmed-alee-resume.pdf";
 
 const personSchema = {
@@ -43,6 +46,7 @@ const personSchema = {
   name: "Ahmed Alee",
   jobTitle: "Full Stack Web Developer",
   email: EMAIL,
+  telephone: "+923022915397",
   url: "https://portfolio-ivory-eight-31.vercel.app/",
   sameAs: [
     "https://github.com/ahmedali786166",
@@ -942,6 +946,20 @@ function Contact() {
               every message.
             </p>
             <div className="mt-8 space-y-4">
+              <a
+                href={`https://wa.me/${WHATSAPP}?text=${encodeURIComponent("Hi Ahmed, I saw your portfolio and would like to talk about a project.")}`}
+                target="_blank"
+                rel="noreferrer"
+                className="glass flex items-center gap-3 rounded-2xl p-4 transition-colors hover:border-primary/50"
+              >
+                <span className="rounded-xl bg-accent/10 p-2.5 text-accent">
+                  <MessageCircle size={18} />
+                </span>
+                <span>
+                  <span className="block text-xs uppercase tracking-[0.16em] text-muted-foreground">WhatsApp</span>
+                  <span className="text-sm font-medium">{WHATSAPP_DISPLAY}</span>
+                </span>
+              </a>
               <a
                 href={`mailto:${EMAIL}`}
                 className="glass flex items-center gap-3 rounded-2xl p-4 transition-colors hover:border-primary/50"
