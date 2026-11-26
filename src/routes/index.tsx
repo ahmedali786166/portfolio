@@ -5,6 +5,9 @@ import hcmLite from "@/assets/hcm-lite.jpg";
 import p2 from "@/assets/p2.jpg";
 import p3 from "@/assets/p3.jpg";
 
+// Public by design — Web3Forms access keys are meant to be embedded in client code.
+const WEB3FORMS_KEY = "4618b00a-4440-4140-ba8b-49a5b839212b";
+
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
@@ -300,14 +303,21 @@ function Contact() {
     const message = String(data.get("message") || "");
     setStatus("sending");
     try {
-      const res = await fetch("/api/contact", {
+      const res = await fetch("https://api.web3forms.com/submit", {
         method: "POST",
         headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify({ name, email, message }),
+        body: JSON.stringify({
+          access_key: WEB3FORMS_KEY,
+          name,
+          email,
+          message,
+          subject: `Portfolio contact from ${name || "a visitor"}`,
+          from_name: "Ahmed's Portfolio",
+        }),
         signal: AbortSignal.timeout(20000),
       });
-      const data = (await res.json().catch(() => ({ ok: false }))) as { ok?: boolean };
-      if (!res.ok || !data.ok) throw new Error(`Contact API responded ${res.status}`);
+      const data = (await res.json().catch(() => ({ success: false }))) as { success?: boolean };
+      if (!res.ok || !data.success) throw new Error(`Web3Forms responded ${res.status}`);
       setStatus("sent");
       form.reset();
       setTimeout(() => setStatus("idle"), 6000);
