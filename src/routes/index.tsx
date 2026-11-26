@@ -302,19 +302,14 @@ function Contact() {
     setStatus("sending");
     setErrorMsg("");
     try {
-      const res = await fetch("https://formsubmit.co/ajax/ahmedalisohu3@gmail.com", {
+      const res = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify({
-          name,
-          email,
-          message,
-          _subject: `Portfolio contact from ${name}`,
-          _template: "table",
-          _captcha: "false",
-        }),
+        body: JSON.stringify({ name, email, message }),
+        signal: AbortSignal.timeout(20000),
       });
-      if (!res.ok) throw new Error(`Form service responded ${res.status}`);
+      const data = (await res.json().catch(() => ({ ok: false }))) as { ok?: boolean };
+      if (!res.ok || !data.ok) throw new Error(`Contact API responded ${res.status}`);
       setStatus("sent");
       form.reset();
       setTimeout(() => setStatus("idle"), 6000);
