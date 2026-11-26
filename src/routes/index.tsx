@@ -537,21 +537,24 @@ type Project = {
   repo?: string;
   highlights?: string[];
   featured?: boolean;
+  badge?: string;
 };
 
 const projects: Project[] = [
   {
     title: "HCM Lite — HR Management Platform",
-    desc: "A complete HR platform for small teams: employee directory, attendance, leave approvals, Pakistan tax payroll with PDF payslips, and a Gemini AI assistant that speaks Roman Urdu.",
+    desc: "A complete HR platform built solo for the Saylani Hackathon: employee directory, attendance, leave approvals, Pakistan tax payroll with PDF payslips, and a Gemini AI assistant that speaks Roman Urdu.",
     img: hcmLite,
     tags: ["React", "TypeScript", "Express", "Turso SQL", "Gemini AI"],
     link: "https://hacathon-test.vercel.app",
     repo: "https://github.com/ahmedali786166/hacathon-test-",
     featured: true,
+    badge: "Saylani Hackathon submission",
     highlights: [
       "JWT auth with server-side role-based permissions and audit logging.",
       "Payroll with Pakistan tax rules, PDF payslips and attendance-based deductions.",
       "AI assistant that answers HR questions and drafts leave requests.",
+      "Shipped end to end — database, API, UI, AI and deployment — as a solo hackathon build.",
     ],
   },
   {
@@ -665,9 +668,16 @@ function Work() {
                   height={750}
                   className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
                 />
-                <span className="absolute left-4 top-4 rounded-full bg-background/80 px-3 py-1 text-xs font-medium text-accent backdrop-blur">
-                  Featured project
-                </span>
+                <div className="absolute left-4 top-4 flex flex-col items-start gap-2">
+                  <span className="rounded-full bg-background/80 px-3 py-1 text-xs font-medium text-accent backdrop-blur">
+                    Featured project
+                  </span>
+                  {featured.badge && (
+                    <span className="flex items-center gap-1.5 rounded-full bg-accent/15 px-3 py-1 text-xs font-medium text-accent backdrop-blur">
+                      <Trophy size={12} /> {featured.badge}
+                    </span>
+                  )}
+                </div>
               </div>
               <div className="flex flex-col justify-center p-7 sm:p-9 lg:col-span-5">
                 <h3 className="font-display text-2xl font-semibold leading-snug">{featured.title}</h3>
@@ -818,8 +828,8 @@ const credentials: { icon: LucideIcon; title: string; meta: string; desc: string
   {
     icon: Rocket,
     title: "HCM Lite shipped end to end",
-    meta: "Solo build",
-    desc: "Design, API, database, AI assistant, payroll and deployment — a complete product, not a prototype.",
+    meta: "Saylani Hackathon · solo build",
+    desc: "Design, API, database, AI assistant, payroll and deployment — a complete hackathon submission, not a prototype.",
   },
   {
     icon: Trophy,
