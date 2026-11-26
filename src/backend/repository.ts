@@ -207,6 +207,9 @@ async function loadSettings(db: DbAdapter): Promise<PublicSettings> {
     featuredRepos: Array.isArray(values.featuredRepos)
       ? values.featuredRepos.map(String)
       : defaultSettings.featuredRepos,
+    hiddenRepos: Array.isArray(values["hiddenRepos"])
+      ? values["hiddenRepos"].map(String)
+      : defaultSettings.hiddenRepos,
   };
 }
 
@@ -725,6 +728,9 @@ export async function savePublicSettings(input: Partial<PublicSettings>): Promis
         featuredRepos: (input.featuredRepos ?? defaultSettings.featuredRepos)
           .map((item) => String(item).slice(0, 100))
           .slice(0, 12),
+        hiddenRepos: (input.hiddenRepos ?? defaultSettings.hiddenRepos)
+          .map((item) => String(item).slice(0, 100))
+          .slice(0, 50),
       };
       for (const [key, value] of Object.entries(next)) {
         await db.run(

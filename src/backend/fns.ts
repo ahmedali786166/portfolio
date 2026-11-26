@@ -103,7 +103,7 @@ export const getResume = createServerFn({ method: "GET" }).handler(async () => g
 
 export const getGithub = createServerFn({ method: "GET" }).handler(async () => {
   const home = await getHomeData();
-  return getGithubData(home.settings.githubUsername, home.settings.featuredRepos);
+  return getGithubData(home.settings.githubUsername, home.settings.featuredRepos, home.settings.hiddenRepos);
 });
 
 export const trackProjectView = createServerFn({ method: "POST" })
@@ -284,6 +284,7 @@ const settingsSchema = z.object({
   currentlyLearning: z.array(z.string().max(120)).max(20),
   githubUsername: z.string().max(40),
   featuredRepos: z.array(z.string().max(100)).max(12),
+  hiddenRepos: z.array(z.string().max(100)).max(50),
 });
 
 export const adminSaveSettings = createServerFn({ method: "POST" })

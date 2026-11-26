@@ -893,6 +893,7 @@ function SettingsPanel({
         currentlyLearning: splitLines(String(values["currentlyLearning"] ?? "")),
         githubUsername: String(values["githubUsername"] ?? ""),
         featuredRepos: splitLines(String(values["featuredRepos"] ?? "")),
+        hiddenRepos: splitLines(String(values["hiddenRepos"] ?? "")),
       },
     });
     setBusy(false);

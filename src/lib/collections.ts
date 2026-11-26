@@ -200,4 +200,5 @@ export const settingFields: FieldDef[] = [
   { key: "currentlyLearning", label: "Currently learning", type: "tags", help: "One item per line." },
   { key: "githubUsername", label: "GitHub username", type: "text", defaultValue: "ahmedali786166" },
   { key: "featuredRepos", label: "Featured repositories", type: "tags", help: "Repository names to feature on the homepage." },
+  { key: "hiddenRepos", label: "Hidden repositories", type: "tags", help: "One repository name per line. These never appear in the Open Source section." },
 ];

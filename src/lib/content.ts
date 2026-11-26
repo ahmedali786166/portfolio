@@ -130,6 +130,7 @@ export type PublicSettings = {
   currentlyLearning: string[];
   githubUsername: string;
   featuredRepos: string[];
+  hiddenRepos: string[];
 };
 
 export const defaultSettings: PublicSettings = {
@@ -143,6 +144,7 @@ export const defaultSettings: PublicSettings = {
   ],
   githubUsername: GITHUB_USERNAME,
   featuredRepos: ["hacathon-test-", "portfolio", "hacathon-1"],
+  hiddenRepos: ["acp-meme-game", "meme-game-", "personalll"],
 };
 
 const now = "2026-11-26T00:00:00.000Z";

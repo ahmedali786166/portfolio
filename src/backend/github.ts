@@ -76,9 +76,14 @@ async function githubFetch(path: string): Promise<unknown> {
   return response.json();
 }
 
-export async function getGithubData(username: string, featuredRepos: string[]): Promise<GithubData> {
+export async function getGithubData(
+  username: string,
+  featuredRepos: string[],
+  hiddenRepos: string[] = [],
+): Promise<GithubData> {
   const login = (username || GITHUB_USERNAME).replace(/[^a-zA-Z0-9-]/g, "");
-  const cacheKey = `${login}:${featuredRepos.join(",")}`;
+  const hidden = new Set(hiddenRepos.map((name) => name.trim().toLowerCase()).filter(Boolean));
+  const cacheKey = `${login}:${featuredRepos.join(",")}:${[...hidden].join(",")}`;
   if (cache && cache.expires > Date.now() && cache.key === cacheKey) {
     return cache.data;
   }
@@ -101,6 +106,7 @@ export async function getGithubData(username: string, featuredRepos: string[]): 
 
     const repos: GithubRepo[] = reposRaw
       .filter((repo) => !repo.fork && !repo.archived)
+      .filter((repo) => !hidden.has(String(repo.name ?? "").toLowerCase()))
       .map((repo) => ({
         name: String(repo.name ?? ""),
         description: String(repo.description ?? ""),
