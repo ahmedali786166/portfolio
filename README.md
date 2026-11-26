@@ -8,7 +8,7 @@ Personal portfolio built with TanStack Start: dynamic projects and case studies,
 
 - **HCM Lite** — Full-stack HR management platform with attendance, leave approvals, Pakistan tax payroll (PDF payslips), audit trail, and a Gemini AI assistant that speaks Roman Urdu. React + TypeScript + Express + Turso SQL. [Live](https://hacathon-test.vercel.app) · [Code](https://github.com/ahmedali786166/hacathon-test-)
 - **Elevate Academy** — Responsive educational platform. [Live](https://elevate-academy-pink.vercel.app/)
-- **MaintainIQ** — Hackathon project with secure authentication and dashboards. [Live](https://ahmedali786166.github.io/hacathon-1/index.html) · [Code](https://github.com/ahmedali786166/hacathon-1)
+- **Chatly** — WhatsApp-style real-time chat app with groups, status updates, channels and WebRTC calls. React + TypeScript + Firebase. [Live](https://chatly-rho-seven.vercel.app) · [Code](https://github.com/ahmedali786166/chatly)
 
 ## Stack
 

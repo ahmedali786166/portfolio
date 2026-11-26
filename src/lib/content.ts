@@ -143,7 +143,7 @@ export const defaultSettings: PublicSettings = {
     "Automated testing with Vitest",
   ],
   githubUsername: GITHUB_USERNAME,
-  featuredRepos: ["hacathon-test-", "portfolio", "hacathon-1"],
+  featuredRepos: ["hacathon-test-", "portfolio", "chatly"],
   hiddenRepos: ["acp-meme-game", "meme-game-", "personalll"],
 };
 
@@ -222,20 +222,34 @@ export const defaultProjects: Project[] = [
   },
   {
     id: 3,
-    slug: "maintainiq",
-    title: "MaintainIQ Hackathon",
-    summary: "Hackathon build with secure authentication and a dynamic dashboard, shipped under time pressure.",
+    slug: "chatly",
+    title: "Chatly — Real-Time Chat App",
+    summary:
+      "A WhatsApp-style messaging app with real-time chats, groups, status updates, channels and WebRTC voice and video calls.",
     description:
-      "MaintainIQ was a team hackathon build: a maintenance dashboard with authentication and data-driven views. The goal was to ship a working product within the event time limit, so we prioritised a secure auth flow and a dashboard that actually responded to stored data.",
-    category: "Hackathon",
-    tags: ["JavaScript", "Firebase", "HTML/CSS"],
-    highlights: ["Secure authentication flow.", "Dynamic dashboard backed by Firebase.", "Delivered inside hackathon time limits."],
-    features: ["User authentication with protected views.", "Dashboard cards driven by stored records.", "Responsive layout for judging on any device."],
-    challenges: "Building a reliable auth and data flow with a team under a hard deadline.",
-    solutions: "We split the work by feature, used Firebase for managed auth and data, and kept the scope tight enough to finish and demo.",
-    imageUrl: "/projects/maintainiq.jpg",
-    liveUrl: "https://ahmedali786166.github.io/hacathon-1/index.html",
-    repoUrl: "https://github.com/ahmedali786166/hacathon-1",
+      "Chatly is a full real-time messaging web app built with React 19, TypeScript and Firebase. It covers the everyday messaging flow end to end: direct chats and groups with replies, reactions and read receipts, a 24-hour status feature, broadcast channels, and peer-to-peer voice and video calls over WebRTC. The installable PWA also supports push notifications and WhatsApp-style wallpapers with light and dark themes.",
+    category: "Full Stack",
+    tags: ["React", "TypeScript", "Firebase", "WebRTC", "PWA"],
+    highlights: [
+      "Real-time messaging with groups, replies, reactions and read receipts.",
+      "24-hour status updates with viewer tracking and replies.",
+      "Peer-to-peer voice and video calls inside the browser.",
+      "Installable PWA with push notifications.",
+    ],
+    features: [
+      "Direct chats and groups with typing indicators, presence, pin and mute.",
+      "Image, video, document and recorded voice-note sharing.",
+      "Broadcast channels with followers and posts.",
+      "Firebase Authentication with email/password and Google sign-in.",
+      "Light and dark themes with WhatsApp-style wallpapers.",
+    ],
+    challenges:
+      "Building WhatsApp-level messaging behaviour in a browser app: real-time sync across users, media sharing without a paid storage bucket, and WebRTC signalling that works reliably on mobile browsers.",
+    solutions:
+      "Firestore listeners keep every conversation live, media uses an inline compressed fallback with Cloudinary for larger files, and calls are signalled through Firestore with a WebRTC peer connection and explicit call states for ringing, accepted and missed calls.",
+    imageUrl: "/projects/chatly.png",
+    liveUrl: "https://chatly-rho-seven.vercel.app",
+    repoUrl: "https://github.com/ahmedali786166/chatly",
     status: "COMPLETED",
     featured: false,
     badge: "",

@@ -814,9 +814,9 @@ const credentials: { icon: LucideIcon; title: string; meta: string; desc: string
   },
   {
     icon: Trophy,
-    title: "MaintainIQ Hackathon",
-    meta: "Team build",
-    desc: "Built a dashboard app with secure auth and shipped it within hackathon time limits.",
+    title: "Chatly shipped end to end",
+    meta: "Solo build · Firebase + WebRTC",
+    desc: "A real-time messaging app with status updates, channels and browser voice and video calls, deployed as an installable PWA.",
   },
 ];
 
