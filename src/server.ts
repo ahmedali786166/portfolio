@@ -102,7 +102,10 @@ async function handleContact(request: Request): Promise<Response> {
       }),
       signal: AbortSignal.timeout(10000),
     });
-    if (!res.ok) return jsonResponse({ ok: false, error: "Mail service unavailable" }, 502);
+    if (!res.ok) {
+      const detail = (await res.text().catch(() => "")).slice(0, 300);
+      return jsonResponse({ ok: false, error: "Mail service unavailable", debug: { status: res.status, detail } }, 502);
+    }
     return jsonResponse({ ok: true });
   } catch {
     return jsonResponse({ ok: false, error: "Mail service unreachable" }, 502);
