@@ -63,7 +63,8 @@ export default {
   },
 };
 
-const CONTACT_EMAIL = "ahmedalisohu3@gmail.com";
+// Create a free key at https://web3forms.com (enter ahmedalisohu3@gmail.com, key arrives instantly).
+const WEB3FORMS_ACCESS_KEY = "";
 
 function jsonResponse(data: unknown, status = 200): Response {
   return new Response(JSON.stringify(data), {
@@ -88,24 +89,24 @@ async function handleContact(request: Request): Promise<Response> {
   if (!name || !email || !message) return jsonResponse({ ok: false, error: "Missing fields" }, 400);
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return jsonResponse({ ok: false, error: "Invalid email" }, 400);
 
+  const accessKey = process.env["WEB3FORMS_ACCESS_KEY"] || WEB3FORMS_ACCESS_KEY;
+  if (!accessKey) return jsonResponse({ ok: false, error: "not-configured" }, 503);
+
   try {
-    const res = await fetch(`https://formsubmit.co/ajax/${CONTACT_EMAIL}`, {
+    const res = await fetch("https://api.web3forms.com/submit", {
       method: "POST",
       headers: { "Content-Type": "application/json", Accept: "application/json" },
       body: JSON.stringify({
+        access_key: accessKey,
         name,
         email,
         message,
-        _subject: `Portfolio contact from ${name}`,
-        _template: "table",
-        _captcha: "false",
+        subject: `Portfolio contact from ${name}`,
+        from_name: "Ahmed's Portfolio",
       }),
       signal: AbortSignal.timeout(10000),
     });
-    if (!res.ok) {
-      const detail = (await res.text().catch(() => "")).slice(0, 300);
-      return jsonResponse({ ok: false, error: "Mail service unavailable", debug: { status: res.status, detail } }, 502);
-    }
+    if (!res.ok) return jsonResponse({ ok: false, error: "Mail service unavailable" }, 502);
     return jsonResponse({ ok: true });
   } catch {
     return jsonResponse({ ok: false, error: "Mail service unreachable" }, 502);

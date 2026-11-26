@@ -290,7 +290,6 @@ function Skills() {
 
 function Contact() {
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
-  const [errorMsg, setErrorMsg] = useState("");
   const onSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (status === "sending") return;
@@ -300,7 +299,6 @@ function Contact() {
     const email = String(data.get("email") || "");
     const message = String(data.get("message") || "");
     setStatus("sending");
-    setErrorMsg("");
     try {
       const res = await fetch("/api/contact", {
         method: "POST",
@@ -315,10 +313,9 @@ function Contact() {
       setTimeout(() => setStatus("idle"), 6000);
     } catch {
       setStatus("error");
-      setErrorMsg(`Couldn't send automatically. Email me directly at ahmedalisohu3@gmail.com — or click the address above.`);
     }
   };
-const socials = [
+  const socials = [
     { name: "GitHub", handle: "@ahmedali786166", href: "https://github.com/ahmedali786166" },
     { name: "LinkedIn", handle: "/in/ahmed-ali", href: "https://www.linkedin.com/in/ahmed-ali-ba53ba384" },
     { name: "Instagram", handle: "@call.me.___.insane", href: "https://www.instagram.com/call.me.___.insane" },
@@ -345,7 +342,15 @@ const socials = [
               {status === "sent" && (
                 <p className="text-sm text-accent">Message sent — I'll get back to you soon ✓</p>
               )}
-              {status === "error" && <p className="text-sm text-destructive">{errorMsg}</p>}
+              {status === "error" && (
+                <p className="text-sm text-destructive">
+                  Couldn't send automatically —{" "}
+                  <a href="mailto:ahmedalisohu3@gmail.com" className="font-medium underline underline-offset-4">
+                    email me directly
+                  </a>{" "}
+                  and I'll reply soon.
+                </p>
+              )}
               <button
                 disabled={status === "sending"}
                 className="w-full rounded-full bg-primary py-3.5 font-medium text-primary-foreground shadow-glow transition-transform hover:scale-[1.02] disabled:cursor-wait disabled:opacity-70"
