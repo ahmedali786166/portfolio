@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
 import { useState, type ReactNode, type MouseEvent, type FormEvent } from "react";
-import p1 from "@/assets/p1.jpg";
+import hcmLite from "@/assets/hcm-lite.jpg";
 import p2 from "@/assets/p2.jpg";
 import p3 from "@/assets/p3.jpg";
 
@@ -9,9 +9,9 @@ export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
       { title: "Ahmed Alee — Full Stack Web Developer" },
-      { name: "description", content: "Portfolio of Ahmed Alee, a full stack web developer building fast, modern web apps with React, Node.js and Firebase." },
+      { name: "description", content: "Portfolio of Ahmed Alee, a full stack web developer building fast, modern web apps with React, TypeScript, Node.js, Express and SQL/Firebase databases." },
       { property: "og:title", content: "Ahmed Alee — Full Stack Web Developer" },
-      { property: "og:description", content: "Modern web apps built with React, Node.js, Express and Firebase." },
+      { property: "og:description", content: "Modern full-stack web apps built with React, TypeScript, Express and SQL databases." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -135,7 +135,7 @@ function About() {
   const steps = [
     { year: "Start", text: "Joined Saylani Mass IT Training, wrote my first HTML page, and got hooked." },
     { year: "Growth", text: "Mastered React, Node.js, Express, and Firebase to build full-stack web apps." },
-    { year: "Now", text: "Developing AI-integrated tools and looking for junior developer opportunities." },
+    { year: "Now", text: "Built HCM Lite, a full-stack HR platform with an AI assistant, and I'm looking for junior developer opportunities." },
   ];
   return (
     <section id="about" className="px-6 py-28">
@@ -163,27 +163,31 @@ function About() {
     </section>
   );
 }
-const projects = [
-  { 
-    title: "AI Task Planner", 
-    desc: "A full-stack AI application generating step-by-step plans. Backend on Bonto, frontend on Vercel.", 
-    img: p1, 
-    tags: ["React", "Node.js", "Express", "AI"], 
-    link: "https://task-manager-frontend-seven-cyan.vercel.app/" 
+type Project = { title: string; desc: string; img: string; tags: string[]; link: string; repo?: string };
+
+const projects: Project[] = [
+  {
+    title: "HCM Lite — HR Management Platform",
+    desc: "Full-stack HR platform: employee directory, attendance, leave approvals, Pakistan tax payroll with PDF payslips, audit trail, and a Gemini AI assistant that speaks Roman Urdu. JWT auth with server-side role-based permissions.",
+    img: hcmLite,
+    tags: ["React", "TypeScript", "Express", "Turso SQL", "Gemini AI"],
+    link: "https://hacathon-test.vercel.app",
+    repo: "https://github.com/ahmedali786166/hacathon-test-",
   },
-  { 
-    title: "Elevate Academy", 
-    desc: "A modern, fully responsive educational web platform built with styling and smooth layouts.", 
-    img: p2, 
-    tags: ["React", "Tailwind CSS", "Vercel"], 
-    link: "https://elevate-academy-pink.vercel.app/" 
+  {
+    title: "Elevate Academy",
+    desc: "A modern, fully responsive educational web platform built with styling and smooth layouts.",
+    img: p2,
+    tags: ["React", "Tailwind CSS", "Vercel"],
+    link: "https://elevate-academy-pink.vercel.app/",
   },
-  { 
-    title: "MaintainIQ Hackathon", 
-    desc: "Hackathon project featuring secure user authentication and dynamic dashboard management.", 
-    img: p3, 
-    tags: ["JavaScript", "Firebase", "HTML/CSS"], 
-    link: "https://ahmedali786166.github.io/hacathon-1/index.html" 
+  {
+    title: "MaintainIQ Hackathon",
+    desc: "Hackathon project featuring secure user authentication and dynamic dashboard management.",
+    img: p3,
+    tags: ["JavaScript", "Firebase", "HTML/CSS"],
+    link: "https://ahmedali786166.github.io/hacathon-1/index.html",
+    repo: "https://github.com/ahmedali786166/hacathon-1",
   },
 ];
 function TiltCard({ p, i }: { p: (typeof projects)[number]; i: number }) {
@@ -215,9 +219,16 @@ function TiltCard({ p, i }: { p: (typeof projects)[number]; i: number }) {
               <span key={t} className="rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs text-primary">{t}</span>
             ))}
           </div>
-<a href={p.link} target="_blank" rel="noreferrer" className="mt-6 inline-flex items-center gap-2 text-sm font-medium text-foreground transition-colors hover:text-primary">
-            View Project <span className="transition-transform group-hover:translate-x-1">→</span>
-          </a>
+          <div className="mt-6 flex items-center gap-5">
+            <a href={p.link} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 text-sm font-medium text-foreground transition-colors hover:text-primary">
+              Live Demo <span className="transition-transform group-hover:translate-x-1">→</span>
+            </a>
+            {p.repo && (
+              <a href={p.repo} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground transition-colors hover:text-primary">
+                Code ↗
+              </a>
+            )}
+          </div>
         </div>
       </motion.div>
     </Reveal>
@@ -237,7 +248,7 @@ function Projects() {
   );
 }
 
-const skills = ["React", "Node.js", "Express", "Firebase", "TypeScript", "JavaScript", "Tailwind CSS", "MongoDB", "Next.js", "Git", "REST APIs", "Framer Motion"];
+const skills = ["React", "TypeScript", "Node.js", "Express", "REST APIs", "SQL / SQLite", "Firebase", "Gemini AI", "JWT Auth", "Tailwind CSS", "JavaScript", "Git", "Vercel", "Framer Motion"];
 
 function Skills() {
   const process = [
@@ -279,7 +290,17 @@ function Skills() {
 
 function Contact() {
   const [sent, setSent] = useState(false);
-  const onSubmit = (e: FormEvent) => { e.preventDefault(); setSent(true); };
+  const onSubmit = (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const data = new FormData(e.currentTarget);
+    const name = String(data.get("name") || "");
+    const email = String(data.get("email") || "");
+    const message = String(data.get("message") || "");
+    const subject = encodeURIComponent(`Portfolio contact from ${name}`);
+    const body = encodeURIComponent(`${message}\n\n— ${name}\n${email}`);
+    window.location.href = `mailto:ahmedalisohu3@gmail.com?subject=${subject}&body=${body}`;
+    setSent(true);
+  };
 const socials = [
     { name: "GitHub", handle: "@ahmedali786166", href: "https://github.com/ahmedali786166" },
     { name: "LinkedIn", handle: "/in/ahmed-ali", href: "https://www.linkedin.com/in/ahmed-ali-ba53ba384" },
@@ -300,12 +321,12 @@ const socials = [
           <Reveal className="lg:col-span-3">
             <form onSubmit={onSubmit} className="glass space-y-4 rounded-3xl p-6 sm:p-8">
               <div className="grid gap-4 sm:grid-cols-2">
-                <input required placeholder="Your name" className={input} />
-                <input required type="email" placeholder="Your email" className={input} />
+                <input required name="name" placeholder="Your name" className={input} />
+                <input required name="email" type="email" placeholder="Your email" className={input} />
               </div>
-              <textarea required rows={4} placeholder="Tell me about your project" className={input} />
+              <textarea required name="message" rows={4} placeholder="Tell me about your project" className={input} />
               <button className="w-full rounded-full bg-primary py-3.5 font-medium text-primary-foreground shadow-glow transition-transform hover:scale-[1.02]">
-                {sent ? "Thanks! I'll be in touch ✓" : "Send message"}
+                {sent ? "Opening your email app ✓" : "Send message"}
               </button>
             </form>
           </Reveal>
