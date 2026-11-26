@@ -3,6 +3,9 @@ node_modules/
 .wrangler/
 .tanstack/
 dist/
+.data/
+.tmp/
+.vercel/
 .env
 .env.*
 *.log

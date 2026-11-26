@@ -1,16 +1,18 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { motion, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform } from "framer-motion";
-import { useEffect, useState, type FormEvent, type MouseEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type FormEvent, type MouseEvent, type ReactNode } from "react";
 import {
   ArrowRight,
   ArrowUp,
   ArrowUpRight,
   Brain,
   CheckCircle2,
+  ChevronDown,
   Clock,
   Code2,
   Database,
   Download,
+  GitFork,
   Github,
   GraduationCap,
   Instagram,
@@ -25,13 +27,22 @@ import {
   Server,
   ShieldCheck,
   Sparkles,
+  Star,
   Trophy,
   X,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
-import hcmLite from "@/assets/hcm-lite.jpg";
-import p2 from "@/assets/p2.jpg";
-import p3 from "@/assets/p3.jpg";
+import {
+  budgetOptions,
+  faqs,
+  type Project as CmsProject,
+  type Service as CmsService,
+  type SkillGroup,
+  type Testimonial as CmsTestimonial,
+} from "@/lib/content";
+import { getIcon } from "@/lib/icons";
+import { getGithub, getHome, submitContact } from "@/backend/fns";
+import type { GithubData } from "@/backend/github";
 
 // Public by design — Web3Forms access keys are meant to be embedded in client code.
 const WEB3FORMS_KEY = "4618b00a-4440-4140-ba8b-49a5b839212b";
@@ -80,6 +91,7 @@ export const Route = createFileRoute("/")({
     links: [{ rel: "canonical", href: "https://portfolio-ivory-eight-31.vercel.app/" }],
     scripts: [{ type: "application/ld+json", children: JSON.stringify(personSchema) }],
   }),
+  loader: async () => getHome(),
   component: Index,
 });
 
@@ -131,6 +143,7 @@ function Nav() {
     { label: "Services", href: "#services" },
     { label: "Work", href: "#work" },
     { label: "Skills", href: "#skills" },
+    { label: "Blog", href: "/blog" },
     { label: "Contact", href: "#contact" },
   ];
 
@@ -475,30 +488,12 @@ function About() {
   );
 }
 
-const services: { icon: LucideIcon; title: string; desc: string }[] = [
-  {
-    icon: Layers,
-    title: "Full-stack web apps",
-    desc: "React + TypeScript front ends wired to Node/Express APIs and SQL databases — built end to end.",
-  },
-  {
-    icon: ShieldCheck,
-    title: "APIs & secure auth",
-    desc: "REST endpoints with validation, JWT sessions, role-based permissions and clean audit trails.",
-  },
-  {
-    icon: Brain,
-    title: "AI-powered features",
-    desc: "Gemini assistants embedded in real product flows, with sensible fallbacks when the model can't help.",
-  },
-  {
-    icon: Sparkles,
-    title: "UI engineering",
-    desc: "Responsive, accessible interfaces in Tailwind with motion that guides attention instead of distracting.",
-  },
-];
+function requestService(title: string) {
+  window.dispatchEvent(new CustomEvent("portfolio:service", { detail: title }));
+  document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" });
+}
 
-function Services() {
+function Services({ items }: { items: CmsService[] }) {
   return (
     <section id="services" className="relative px-6 py-28">
       <div className="pointer-events-none absolute left-1/2 top-0 h-64 w-[40rem] -translate-x-1/2 rounded-full bg-primary/10 blur-[120px]" />
@@ -512,16 +507,23 @@ function Services() {
           }
         />
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {services.map((s, i) => {
-            const Icon = s.icon;
+          {items.map((s, i) => {
+            const Icon = getIcon(s.icon);
             return (
-              <Reveal key={s.title} delay={i * 0.1}>
-                <motion.div whileHover={{ y: -8 }} className="glass h-full rounded-2xl p-6">
-                  <span className="inline-flex rounded-xl bg-primary/10 p-3 text-primary">
+              <Reveal key={s.id} delay={i * 0.06}>
+                <motion.div whileHover={{ y: -8 }} className="glass flex h-full flex-col rounded-2xl p-6">
+                  <span className="inline-flex w-fit rounded-xl bg-primary/10 p-3 text-primary">
                     <Icon size={22} />
                   </span>
                   <h3 className="mt-5 text-lg font-semibold">{s.title}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{s.desc}</p>
+                  <p className="mt-2 flex-1 text-sm leading-relaxed text-muted-foreground">{s.description}</p>
+                  <a
+                    href="#contact"
+                    onClick={() => requestService(s.title)}
+                    className="mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-primary transition-transform hover:translate-x-1"
+                  >
+                    {s.ctaLabel || "Start a project"} <ArrowRight size={14} />
+                  </a>
                 </motion.div>
               </Reveal>
             );
@@ -532,53 +534,7 @@ function Services() {
   );
 }
 
-type Project = {
-  title: string;
-  desc: string;
-  img: string;
-  tags: string[];
-  link: string;
-  repo?: string;
-  highlights?: string[];
-  featured?: boolean;
-  badge?: string;
-};
-
-const projects: Project[] = [
-  {
-    title: "HCM Lite — HR Management Platform",
-    desc: "A complete HR platform built solo for the Saylani Hackathon: employee directory, attendance, leave approvals, Pakistan tax payroll with PDF payslips, and a Gemini AI assistant that speaks Roman Urdu.",
-    img: hcmLite,
-    tags: ["React", "TypeScript", "Express", "Turso SQL", "Gemini AI"],
-    link: "https://hacathon-test.vercel.app",
-    repo: "https://github.com/ahmedali786166/hacathon-test-",
-    featured: true,
-    badge: "Saylani Hackathon submission",
-    highlights: [
-      "JWT auth with server-side role-based permissions and audit logging.",
-      "Payroll with Pakistan tax rules, PDF payslips and attendance-based deductions.",
-      "AI assistant that answers HR questions and drafts leave requests.",
-      "Shipped end to end — database, API, UI, AI and deployment — as a solo hackathon build.",
-    ],
-  },
-  {
-    title: "Elevate Academy",
-    desc: "A modern, fully responsive educational web platform with clean layouts and smooth interactions.",
-    img: p2,
-    tags: ["React", "Tailwind CSS", "Vercel"],
-    link: "https://elevate-academy-pink.vercel.app/",
-  },
-  {
-    title: "MaintainIQ Hackathon",
-    desc: "Hackathon build with secure authentication and a dynamic dashboard, shipped under time pressure.",
-    img: p3,
-    tags: ["JavaScript", "Firebase", "HTML/CSS"],
-    link: "https://ahmedali786166.github.io/hacathon-1/index.html",
-    repo: "https://github.com/ahmedali786166/hacathon-1",
-  },
-];
-
-function TiltCard({ p, i }: { p: Project; i: number }) {
+function TiltCard({ p, i }: { p: CmsProject; i: number }) {
   const x = useMotionValue(0);
   const y = useMotionValue(0);
   const rx = useSpring(useTransform(y, [-0.5, 0.5], [10, -10]), { stiffness: 200, damping: 20 });
@@ -601,19 +557,27 @@ function TiltCard({ p, i }: { p: Project; i: number }) {
         style={{ rotateX: rx, rotateY: ry, transformPerspective: 1000 }}
         className="glass group h-full overflow-hidden rounded-3xl transition-shadow hover:shadow-glow"
       >
-        <div className="overflow-hidden">
-          <img
-            src={p.img}
-            alt={p.title}
-            loading="lazy"
-            width={1024}
-            height={640}
-            className="aspect-[16/10] w-full object-cover transition-transform duration-700 group-hover:scale-110"
-          />
-        </div>
+        <Link to="/work/$slug" params={{ slug: p.slug }} className="block overflow-hidden">
+          {p.imageUrl ? (
+            <img
+              src={p.imageUrl}
+              alt={p.title}
+              loading="lazy"
+              width={1024}
+              height={640}
+              className="aspect-[16/10] w-full object-cover transition-transform duration-700 group-hover:scale-110"
+            />
+          ) : (
+            <div className="aspect-[16/10] w-full bg-gradient-to-br from-primary/20 via-secondary to-accent/10" />
+          )}
+        </Link>
         <div className="p-6">
-          <h3 className="text-xl font-semibold">{p.title}</h3>
-          <p className="mt-2 text-sm text-muted-foreground">{p.desc}</p>
+          <h3 className="text-xl font-semibold">
+            <Link to="/work/$slug" params={{ slug: p.slug }} className="transition-colors hover:text-primary">
+              {p.title}
+            </Link>
+          </h3>
+          <p className="mt-2 text-sm text-muted-foreground">{p.summary}</p>
           <div className="mt-4 flex flex-wrap gap-2">
             {p.tags.map((t) => (
               <span key={t} className="rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs text-primary">
@@ -621,18 +585,27 @@ function TiltCard({ p, i }: { p: Project; i: number }) {
               </span>
             ))}
           </div>
-          <div className="mt-6 flex items-center gap-5">
-            <a
-              href={p.link}
-              target="_blank"
-              rel="noreferrer"
+          <div className="mt-6 flex flex-wrap items-center gap-5">
+            <Link
+              to="/work/$slug"
+              params={{ slug: p.slug }}
               className="inline-flex items-center gap-2 text-sm font-medium text-foreground transition-colors hover:text-primary"
             >
-              Live demo <ArrowUpRight size={15} />
-            </a>
-            {p.repo && (
+              Case study <ArrowRight size={15} />
+            </Link>
+            {p.liveUrl && (
               <a
-                href={p.repo}
+                href={p.liveUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground transition-colors hover:text-primary"
+              >
+                Live demo <ArrowUpRight size={15} />
+              </a>
+            )}
+            {p.repoUrl && (
+              <a
+                href={p.repoUrl}
                 target="_blank"
                 rel="noreferrer"
                 className="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground transition-colors hover:text-primary"
@@ -647,9 +620,9 @@ function TiltCard({ p, i }: { p: Project; i: number }) {
   );
 }
 
-function Work() {
-  const featured = projects.find((p) => p.featured);
-  const rest = projects.filter((p) => !p.featured);
+function Work({ projects }: { projects: CmsProject[] }) {
+  const featured = projects.find((p) => p.featured) ?? projects[0];
+  const rest = projects.filter((p) => p.id !== featured?.id);
   return (
     <section id="work" className="px-6 py-28">
       <div className="mx-auto max-w-6xl">
@@ -665,13 +638,19 @@ function Work() {
           <Reveal>
             <div className="glass group mb-8 grid overflow-hidden rounded-3xl lg:grid-cols-12">
               <div className="relative overflow-hidden lg:col-span-7">
-                <img
-                  src={featured.img}
-                  alt={featured.title}
-                  width={1200}
-                  height={750}
-                  className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
-                />
+                <Link to="/work/$slug" params={{ slug: featured.slug }} className="block h-full overflow-hidden">
+                  {featured.imageUrl ? (
+                    <img
+                      src={featured.imageUrl}
+                      alt={featured.title}
+                      width={1200}
+                      height={750}
+                      className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                    />
+                  ) : (
+                    <div className="h-full min-h-[280px] w-full bg-gradient-to-br from-primary/20 via-secondary to-accent/10" />
+                  )}
+                </Link>
                 <div className="absolute left-4 top-4 flex flex-col items-start gap-2">
                   <span className="rounded-full bg-background/80 px-3 py-1 text-xs font-medium text-accent backdrop-blur">
                     Featured project
@@ -684,8 +663,12 @@ function Work() {
                 </div>
               </div>
               <div className="flex flex-col justify-center p-7 sm:p-9 lg:col-span-5">
-                <h3 className="font-display text-2xl font-semibold leading-snug">{featured.title}</h3>
-                <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{featured.desc}</p>
+                <h3 className="font-display text-2xl font-semibold leading-snug">
+                  <Link to="/work/$slug" params={{ slug: featured.slug }} className="transition-colors hover:text-primary">
+                    {featured.title}
+                  </Link>
+                </h3>
+                <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{featured.summary}</p>
                 <ul className="mt-5 space-y-2.5">
                   {featured.highlights?.map((h) => (
                     <li key={h} className="flex items-start gap-2 text-sm text-muted-foreground">
@@ -702,17 +685,26 @@ function Work() {
                   ))}
                 </div>
                 <div className="mt-7 flex flex-wrap items-center gap-4">
-                  <a
-                    href={featured.link}
-                    target="_blank"
-                    rel="noreferrer"
+                  <Link
+                    to="/work/$slug"
+                    params={{ slug: featured.slug }}
                     className="inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground transition-transform hover:scale-105"
                   >
-                    Live demo <ArrowUpRight size={15} />
-                  </a>
-                  {featured.repo && (
+                    Read case study <ArrowRight size={15} />
+                  </Link>
+                  {featured.liveUrl && (
                     <a
-                      href={featured.repo}
+                      href={featured.liveUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground transition-colors hover:text-primary"
+                    >
+                      Live demo <ArrowUpRight size={15} />
+                    </a>
+                  )}
+                  {featured.repoUrl && (
+                    <a
+                      href={featured.repoUrl}
                       target="_blank"
                       rel="noreferrer"
                       className="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground transition-colors hover:text-primary"
@@ -727,41 +719,26 @@ function Work() {
         )}
         <div className="grid gap-8 md:grid-cols-2">
           {rest.map((p, i) => (
-            <TiltCard key={p.title} p={p} i={i} />
+            <TiltCard key={p.id} p={p} i={i} />
           ))}
         </div>
-        <Reveal delay={0.2} className="mt-12 text-center">
+        <Reveal delay={0.2} className="mt-12 flex flex-wrap items-center justify-center gap-6 text-sm">
+          <Link to="/work" className="inline-flex items-center gap-2 font-medium text-foreground transition-colors hover:text-primary">
+            All projects <ArrowRight size={15} />
+          </Link>
           <a
             href="https://github.com/ahmedali786166"
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground transition-colors hover:text-primary"
+            className="inline-flex items-center gap-2 font-medium text-muted-foreground transition-colors hover:text-primary"
           >
-            More projects on GitHub <ArrowUpRight size={15} />
+            More on GitHub <ArrowUpRight size={15} />
           </a>
         </Reveal>
       </div>
     </section>
   );
 }
-
-const skillGroups: { icon: LucideIcon; title: string; items: string[] }[] = [
-  {
-    icon: Code2,
-    title: "Frontend",
-    items: ["React", "TypeScript", "JavaScript", "Tailwind CSS", "Framer Motion", "HTML/CSS"],
-  },
-  {
-    icon: Server,
-    title: "Backend",
-    items: ["Node.js", "Express", "REST APIs", "JWT Auth", "Role-based access", "Gemini AI"],
-  },
-  {
-    icon: Database,
-    title: "Data & tooling",
-    items: ["SQL / SQLite", "Turso Cloud", "Firebase", "Git & GitHub", "Vercel"],
-  },
-];
 
 const processSteps = [
   { n: "01", t: "Discover", d: "Understand goals, users and the problem." },
@@ -770,7 +747,7 @@ const processSteps = [
   { n: "04", t: "Launch", d: "Deploy, measure and keep improving." },
 ];
 
-function Skills() {
+function Skills({ groups }: { groups: SkillGroup[] }) {
   return (
     <section id="skills" className="px-6 py-28">
       <div className="mx-auto max-w-6xl">
@@ -782,11 +759,11 @@ function Skills() {
             </>
           }
         />
-        <div className="grid gap-5 lg:grid-cols-3">
-          {skillGroups.map((g, i) => {
-            const Icon = g.icon;
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {groups.map((g, i) => {
+            const Icon = getIcon(g.icon);
             return (
-              <Reveal key={g.title} delay={i * 0.1}>
+              <Reveal key={g.id} delay={i * 0.06}>
                 <div className="glass h-full rounded-2xl p-6">
                   <div className="flex items-center gap-3">
                     <span className="inline-flex rounded-xl bg-primary/10 p-3 text-primary">
@@ -877,6 +854,228 @@ function Credentials() {
   );
 }
 
+function OpenSource() {
+  const [data, setData] = useState<GithubData | null>(null);
+  const [chartFailed, setChartFailed] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    getGithub()
+      .then((result) => {
+        if (!cancelled) setData(result);
+      })
+      .catch(() => {
+        if (!cancelled) setData({ profile: null, repos: [], featured: [], available: false });
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  if (!data) {
+    return (
+      <section className="px-6 py-28">
+        <div className="mx-auto max-w-6xl">
+          <SectionTitle
+            kicker="Open source"
+            title={
+              <>
+                Code in <span className="text-gradient">public</span>
+              </>
+            }
+          />
+          <div className="grid animate-pulse gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {[0, 1, 2].map((i) => (
+              <div key={i} className="glass h-40 rounded-2xl" />
+            ))}
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  const repos = [...data.repos]
+    .sort((a, b) => Number(b.featured) - Number(a.featured) || b.stars - a.stars || b.updatedAt.localeCompare(a.updatedAt))
+    .slice(0, 6);
+  const login = data.profile?.login || "ahmedali786166";
+
+  return (
+    <section className="px-6 py-28">
+      <div className="mx-auto max-w-6xl">
+        <SectionTitle
+          kicker="Open source"
+          title={
+            <>
+              Code in <span className="text-gradient">public</span>
+            </>
+          }
+        />
+        {data.profile && (
+          <Reveal>
+            <div className="glass mb-6 flex flex-col justify-between gap-5 rounded-2xl p-6 sm:flex-row sm:items-center">
+              <div>
+                <p className="font-display text-lg font-semibold">@{login}</p>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  {data.profile.bio || "Public repositories, experiments and shipped projects."}
+                </p>
+              </div>
+              <div className="flex items-center gap-6 text-sm">
+                <div>
+                  <p className="font-display text-2xl font-semibold text-primary">{data.profile.publicRepos}</p>
+                  <p className="text-xs text-muted-foreground">Public repos</p>
+                </div>
+                <div>
+                  <p className="font-display text-2xl font-semibold text-accent">{data.profile.followers}</p>
+                  <p className="text-xs text-muted-foreground">Followers</p>
+                </div>
+                <a
+                  href={data.profile.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-primary"
+                >
+                  Profile <ArrowUpRight size={14} />
+                </a>
+              </div>
+            </div>
+          </Reveal>
+        )}
+
+        {repos.length > 0 ? (
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {repos.map((repo, i) => (
+              <Reveal key={repo.name} delay={i * 0.06}>
+                <a
+                  href={repo.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="glass flex h-full flex-col rounded-2xl p-5 transition-colors hover:border-primary/40"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="truncate font-medium">{repo.name}</p>
+                    {repo.featured && <span className="shrink-0 rounded-full bg-accent/15 px-2 py-0.5 text-[10px] text-accent">Featured</span>}
+                  </div>
+                  <p className="mt-2 line-clamp-2 flex-1 text-sm text-muted-foreground">
+                    {repo.description || "No description yet."}
+                  </p>
+                  <div className="mt-4 flex items-center gap-4 text-xs text-muted-foreground">
+                    {repo.language && (
+                      <span className="inline-flex items-center gap-1.5">
+                        <span className="h-2 w-2 rounded-full bg-primary" /> {repo.language}
+                      </span>
+                    )}
+                    <span className="inline-flex items-center gap-1">
+                      <Star size={12} /> {repo.stars}
+                    </span>
+                    <span className="inline-flex items-center gap-1">
+                      <GitFork size={12} /> {repo.forks}
+                    </span>
+                  </div>
+                </a>
+              </Reveal>
+            ))}
+          </div>
+        ) : (
+          <div className="glass rounded-2xl p-8 text-center">
+            <p className="text-sm text-muted-foreground">Live repository stats are unavailable right now.</p>
+            <a
+              href={`https://github.com/${login}`}
+              target="_blank"
+              rel="noreferrer"
+              className="mt-4 inline-flex items-center gap-2 text-sm font-medium text-primary"
+            >
+              Open GitHub profile <ArrowUpRight size={15} />
+            </a>
+          </div>
+        )}
+
+        {!chartFailed && (
+          <Reveal delay={0.15}>
+            <a
+              href={`https://github.com/${login}`}
+              target="_blank"
+              rel="noreferrer"
+              className="glass mt-6 block overflow-hidden rounded-2xl p-4"
+              aria-label="GitHub contribution activity"
+            >
+              <img
+                src={`https://ghchart.rshah.org/${login}`}
+                alt={`GitHub contribution activity for ${login}`}
+                loading="lazy"
+                width={900}
+                height={120}
+                className="h-auto w-full opacity-90"
+                onError={() => setChartFailed(true)}
+              />
+            </a>
+          </Reveal>
+        )}
+      </div>
+    </section>
+  );
+}
+
+function Testimonials({ items }: { items: CmsTestimonial[] }) {
+  if (items.length === 0) return null;
+  return (
+    <section className="px-6 py-28">
+      <div className="mx-auto max-w-6xl">
+        <SectionTitle
+          kicker="Testimonials"
+          title={
+            <>
+              What people <span className="text-gradient">say</span>
+            </>
+          }
+        />
+        <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+          {items.map((item, i) => (
+            <Reveal key={item.id} delay={i * 0.08}>
+              <figure className="glass flex h-full flex-col rounded-2xl p-6">
+                <blockquote className="flex-1 text-sm leading-relaxed text-muted-foreground">“{item.quote}”</blockquote>
+                <figcaption className="mt-5 border-t border-border/60 pt-4 text-sm">
+                  <p className="font-medium">{item.name}</p>
+                  <p className="text-xs text-muted-foreground">
+                    {[item.role, item.company].filter(Boolean).join(" · ")}
+                  </p>
+                </figcaption>
+              </figure>
+            </Reveal>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Faq() {
+  return (
+    <section className="px-6 py-28">
+      <div className="mx-auto max-w-4xl">
+        <SectionTitle
+          kicker="FAQ"
+          title={
+            <>
+              Questions, <span className="text-gradient">answered</span>
+            </>
+          }
+        />
+        <div className="space-y-3">
+          {faqs.map((item) => (
+            <details key={item.q} className="glass group rounded-2xl px-6 py-1 [&[open]]:border-primary/30">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-5 text-sm font-medium marker:hidden">
+                {item.q}
+                <ChevronDown size={17} className="shrink-0 text-muted-foreground transition-transform group-open:rotate-180" />
+              </summary>
+              <p className="pb-5 text-sm leading-relaxed text-muted-foreground">{item.a}</p>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
 function useKarachiTime() {
   const [time, setTime] = useState("");
   useEffect(() => {
@@ -893,41 +1092,108 @@ function useKarachiTime() {
   return time;
 }
 
-function Contact() {
+async function sendViaWeb3Forms(payload: {
+  name: string;
+  email: string;
+  message: string;
+}): Promise<boolean> {
+  try {
+    const res = await fetch("https://api.web3forms.com/submit", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify({
+        access_key: WEB3FORMS_KEY,
+        name: payload.name,
+        email: payload.email,
+        message: payload.message,
+        subject: `Portfolio contact from ${payload.name || "a visitor"}`,
+        from_name: "Ahmed's Portfolio",
+      }),
+      signal: AbortSignal.timeout(20000),
+    });
+    const data = (await res.json().catch(() => ({ success: false }))) as { success?: boolean };
+    return res.ok && Boolean(data.success);
+  } catch {
+    return false;
+  }
+}
+
+function Contact({ services }: { services: CmsService[] }) {
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
+  const [errorMsg, setErrorMsg] = useState("");
+  const [projectType, setProjectType] = useState("");
+  const [budget, setBudget] = useState("");
+  const startedAt = useRef(Date.now());
   const time = useKarachiTime();
+
+  useEffect(() => {
+    const handler = (event: Event) => {
+      const detail = (event as CustomEvent<string>).detail;
+      if (detail) setProjectType(detail);
+    };
+    window.addEventListener("portfolio:service", handler);
+    return () => window.removeEventListener("portfolio:service", handler);
+  }, []);
+
   const onSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (status === "sending") return;
     const form = e.currentTarget;
     const data = new FormData(form);
-    const name = String(data.get("name") || "");
-    const email = String(data.get("email") || "");
-    const message = String(data.get("message") || "");
+    const name = String(data.get("name") || "").trim();
+    const email = String(data.get("email") || "").trim();
+    const message = String(data.get("message") || "").trim();
+    const website = String(data.get("website") || "").trim();
+    if (!name || !email || !message || website) return;
+
     setStatus("sending");
+    setErrorMsg("");
+
+    let serverResult: Awaited<ReturnType<typeof submitContact>> | null = null;
     try {
-      const res = await fetch("https://api.web3forms.com/submit", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify({
-          access_key: WEB3FORMS_KEY,
+      serverResult = await submitContact({
+        data: {
           name,
           email,
+          projectType,
+          budget,
           message,
-          subject: `Portfolio contact from ${name || "a visitor"}`,
-          from_name: "Ahmed's Portfolio",
-        }),
-        signal: AbortSignal.timeout(20000),
+          website,
+          startedAt: startedAt.current,
+        },
       });
-      const data = (await res.json().catch(() => ({ success: false }))) as { success?: boolean };
-      if (!res.ok || !data.success) throw new Error(`Web3Forms responded ${res.status}`);
-      setStatus("sent");
-      form.reset();
-      setTimeout(() => setStatus("idle"), 6000);
     } catch {
-      setStatus("error");
+      serverResult = null;
+    }
+
+    const delivered = Boolean(serverResult?.ok && (serverResult.stored || serverResult.emailed));
+    if (delivered) {
+      setStatus("sent");
+    } else {
+      const emailedFallback = await sendViaWeb3Forms({
+        name,
+        email,
+        message: [projectType && `Project type: ${projectType}`, budget && `Budget: ${budget}`, "", message]
+          .filter((line) => line !== undefined && line !== "")
+          .join("\n"),
+      });
+      if (emailedFallback) {
+        setStatus("sent");
+      } else {
+        setStatus("error");
+        if (serverResult && !serverResult.ok) setErrorMsg(serverResult.error);
+      }
+    }
+
+    if (delivered || status === "sent") {
+      form.reset();
+      setProjectType("");
+      setBudget("");
+      startedAt.current = Date.now();
+      setTimeout(() => setStatus("idle"), 8000);
     }
   };
+
   const input =
     "w-full rounded-xl border border-input bg-glass px-4 py-3 text-sm outline-none transition-colors placeholder:text-muted-foreground focus:border-primary";
   return (
@@ -1006,20 +1272,67 @@ function Contact() {
                 <input required name="name" aria-label="Your name" placeholder="Your name" className={input} />
                 <input required name="email" type="email" aria-label="Your email" placeholder="Your email" className={input} />
               </div>
-              <textarea required name="message" aria-label="Project details" rows={5} placeholder="Tell me about your project" className={input} />
+              <div className="grid gap-4 sm:grid-cols-2">
+                <select
+                  name="projectType"
+                  aria-label="Project type"
+                  required
+                  value={projectType}
+                  onChange={(event) => setProjectType(event.target.value)}
+                  className={`${input} [&>option]:bg-background`}
+                >
+                  <option value="" disabled>
+                    Project type
+                  </option>
+                  {services.map((service) => (
+                    <option key={service.id} value={service.title}>
+                      {service.title}
+                    </option>
+                  ))}
+                  <option value="Something else">Something else</option>
+                </select>
+                <select
+                  name="budget"
+                  aria-label="Budget"
+                  value={budget}
+                  onChange={(event) => setBudget(event.target.value)}
+                  className={`${input} [&>option]:bg-background`}
+                >
+                  <option value="">Budget (optional)</option>
+                  {budgetOptions.map((option) => (
+                    <option key={option} value={option}>
+                      {option}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <textarea
+                required
+                name="message"
+                aria-label="Project details"
+                rows={5}
+                minLength={10}
+                placeholder="Tell me about your project, timeline and goals"
+                className={input}
+              />
+              <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
               <p className="text-xs text-muted-foreground">
-                Your message goes straight to my inbox — no account needed.
+                Your message is stored securely and emailed to my inbox — no account needed.
               </p>
               {status === "sent" && (
                 <p role="status" className="text-sm text-accent">
-                  Message sent — I&apos;ll get back to you soon ✓
+                  Message sent — I&apos;ll reply within 24 hours ✓
                 </p>
               )}
               {status === "error" && (
                 <p role="alert" className="text-sm text-destructive">
-                  Couldn&apos;t send automatically —{" "}
+                  {errorMsg || "Couldn\u2019t send automatically."}{" "}
                   <a href={`mailto:${EMAIL}`} className="font-medium underline underline-offset-4">
-                    email me directly
+                    Email me directly
+                  </a>{" "}
+                  or{" "}
+                  <a href={`https://wa.me/${WHATSAPP}`} target="_blank" rel="noreferrer" className="font-medium underline underline-offset-4">
+                    WhatsApp
                   </a>{" "}
                   and I&apos;ll reply soon.
                 </p>
@@ -1050,7 +1363,99 @@ function Contact() {
   );
 }
 
+function AiShowcase({
+  projects,
+  services,
+  groups,
+}: {
+  projects: CmsProject[];
+  services: CmsService[];
+  groups: SkillGroup[];
+}) {
+  const pattern = /(^|\W)(ai|gemini|automation|automate)(\W|$)/i;
+  const aiProjects = projects.filter((p) => pattern.test([p.title, p.summary, p.category, ...p.tags].join(" ")));
+  const aiServices = services.filter((s) => pattern.test(s.title));
+  const aiGroups = groups.filter((g) => pattern.test(g.title));
+  const aiSkills = aiGroups.flatMap((g) => g.items);
+  if (aiProjects.length === 0 && aiServices.length === 0 && aiSkills.length === 0) return null;
+  return (
+    <section id="ai" className="px-6 py-28">
+      <div className="mx-auto max-w-6xl">
+        <SectionTitle
+          kicker="AI development"
+          title={
+            <>
+              AI integrations &amp; <span className="text-gradient">automation</span>
+            </>
+          }
+        />
+        <div className="grid gap-6 lg:grid-cols-12">
+          <div className="grid gap-5 lg:col-span-8">
+            {aiProjects.map((project) => (
+              <Reveal key={project.id}>
+                <Link
+                  to="/work/$slug"
+                  params={{ slug: project.slug }}
+                  className="glass group flex h-full flex-col gap-4 rounded-2xl p-6 transition-colors hover:border-primary/40 sm:flex-row sm:items-center"
+                >
+                  <span className="inline-flex shrink-0 self-start rounded-xl bg-primary/10 p-3 text-primary">
+                    <Brain size={20} />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <h3 className="text-lg font-semibold transition-colors group-hover:text-primary">{project.title}</h3>
+                    <p className="mt-1.5 line-clamp-2 text-sm text-muted-foreground">{project.summary}</p>
+                    <div className="mt-3 flex flex-wrap gap-2">
+                      {project.tags
+                        .filter((tag) => pattern.test(tag))
+                        .map((tag) => (
+                          <span key={tag} className="rounded-full border border-accent/30 bg-accent/10 px-2.5 py-1 text-[11px] text-accent">
+                            {tag}
+                          </span>
+                        ))}
+                    </div>
+                  </div>
+                  <ArrowUpRight size={18} className="shrink-0 text-muted-foreground transition-colors group-hover:text-primary" />
+                </Link>
+              </Reveal>
+            ))}
+          </div>
+          <Reveal delay={0.1} className="lg:col-span-4">
+            <div className="glass flex h-full flex-col gap-5 rounded-2xl p-6">
+              {aiServices.length > 0 && (
+                <div>
+                  <p className="text-xs uppercase tracking-[0.2em] text-muted-foreground">AI services</p>
+                  <ul className="mt-3 space-y-2 text-sm">
+                    {aiServices.map((service) => (
+                      <li key={service.id} className="flex items-start gap-2">
+                        <CheckCircle2 size={15} className="mt-0.5 shrink-0 text-accent" />
+                        <span>{service.title}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+              {aiSkills.length > 0 && (
+                <div>
+                  <p className="text-xs uppercase tracking-[0.2em] text-muted-foreground">AI tooling</p>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    {aiSkills.map((skill) => (
+                      <span key={skill} className="rounded-full border border-border bg-secondary/40 px-3 py-1.5 text-xs text-muted-foreground">
+                        {skill}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          </Reveal>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 function Index() {
+  const { projects, skills, services, testimonials } = Route.useLoaderData();
   return (
     <main>
       <ScrollProgress />
@@ -1058,11 +1463,15 @@ function Index() {
       <Hero />
       <TechStrip />
       <About />
-      <Services />
-      <Work />
-      <Skills />
+      <Services items={services} />
+      <Work projects={projects} />
+      <Skills groups={skills} />
+      <AiShowcase projects={projects} services={services} groups={skills} />
+      <OpenSource />
       <Credentials />
-      <Contact />
+      <Testimonials items={testimonials} />
+      <Faq />
+      <Contact services={services} />
     </main>
   );
 }

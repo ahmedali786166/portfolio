@@ -113,5 +113,43 @@
   animation: marquee 30s linear infinite;
 }
 
+.article-body {
+  font-size: 1.0625rem;
+  line-height: 1.8;
+  color: var(--color-muted-foreground);
+}
+.article-body > * + * { margin-top: 1.25rem; }
+.article-body h2 {
+  margin-top: 2.5rem;
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: var(--color-foreground);
+  letter-spacing: -0.01em;
+}
+.article-body h3 {
+  margin-top: 2rem;
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: var(--color-foreground);
+}
+.article-body ul { list-style: disc; padding-left: 1.4rem; }
+.article-body li { margin-top: 0.4rem; }
+.article-body a { color: var(--color-primary); text-decoration: underline; text-underline-offset: 3px; }
+.article-body strong { color: var(--color-foreground); font-weight: 600; }
+.article-body code {
+  border: 1px solid var(--color-border);
+  background: var(--color-secondary);
+  border-radius: 6px;
+  padding: 0.1rem 0.35rem;
+  font-size: 0.9em;
+  color: var(--color-foreground);
+}
+.article-body blockquote {
+  border-left: 2px solid var(--color-primary);
+  padding-left: 1rem;
+  color: var(--color-foreground);
+  font-style: italic;
+}
+
 @keyframes shine { to { background-position: 200% center; } }
 @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
